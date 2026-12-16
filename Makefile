@@ -1,8 +1,8 @@
 bash:
-	docker compose exec dev bash
+	docker compose run dev bash
 
 build-dev:
-	docker compose exec dev cargo build
+	docker compose run dev cargo build
 
 clippy:
-	docker compose exec dev cargo clippy
+	docker compose run dev cargo clippy
