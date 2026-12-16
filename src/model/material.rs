@@ -105,12 +105,19 @@ fn extract_spdx(spdx: &SPDX) -> Result<Vec<Material>, Error> {
     for pi in &spdx.package_information {
         let concluded_licenses = pi
             .concluded_license
-            .licenses()
-            .iter()
-            .map(|&license| license.identifier.clone())
-            .collect::<Vec<_>>();
+            .as_ref()
+            .map(|expression| {
+                expression
+                    .licenses()
+                    .iter()
+                    .map(|license| license.identifier.clone())
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
 
-        let licenses = if concluded_licenses.len() == 1 && concluded_licenses[0] == "NONE" {
+        let licenses = if pi.concluded_license.is_none()
+            || (concluded_licenses.len() == 1 && concluded_licenses[0] == "NONE")
+        {
             pi.all_licenses_information_from_files.to_vec()
         } else if concluded_licenses.is_empty() {
             concluded_licenses 
