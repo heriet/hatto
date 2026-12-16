@@ -1,4 +1,4 @@
-FROM rust:1.62.0-bullseye as builder
+FROM rust:1.100.0-trixie as builder
 
 WORKDIR /work
 
@@ -14,7 +14,7 @@ ADD . ./
 RUN cargo build --release
 
 
-FROM python:3.9.13-slim-bullseye
+FROM python:3.15-slim-trixie
 
 WORKDIR /work
 

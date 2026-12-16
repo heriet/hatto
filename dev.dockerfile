@@ -1,4 +1,4 @@
-FROM rust:1.62.0-buster
+FROM rust:1.100.0-trixie
 
 WORKDIR /work
 
@@ -11,8 +11,7 @@ RUN apt-get update \
       && rm -rf /var/lib/apt/lists/*
 
 RUN rustup component add \
-      rls \
-      rust-analysis \
+      rust-analyzer \
       rust-src \
       rustfmt \
       clippy
