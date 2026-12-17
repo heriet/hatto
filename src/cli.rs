@@ -1,4 +1,4 @@
-use clap::{ArgEnum, Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use std::path::PathBuf;
 
@@ -15,13 +15,13 @@ pub enum SubCommand {
     Evaluate(EvaluateArgs),
 }
 
-#[derive(Debug, Clone, PartialEq, ArgEnum)]
+#[derive(Debug, Clone, PartialEq, ValueEnum)]
 pub enum OutputFormat {
     Human,
     Json,
 }
 
-#[derive(Debug, Clone, PartialEq, ArgEnum)]
+#[derive(Debug, Clone, PartialEq, ValueEnum)]
 pub enum SourceType {
     Tsv,
     SpdxTag,

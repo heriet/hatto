@@ -7,6 +7,7 @@ use anyhow::{bail, Result};
 use pyo3::prelude::*;
 use serde::Serialize;
 use serde_json::json;
+use std::ffi::CString;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
@@ -92,24 +93,26 @@ pub fn exec(args: &EvaluateArgs) -> Result<()> {
     let mut results: Vec<MaterialResult> = Vec::new();
     let mut success = true;
 
-    let py_result: PyResult<()> = Python::with_gil(|py| {
-        let policy_module = PyModule::from_code(py, &policy_py, "", "")?;
+    let policy_py = CString::new(policy_py)?;
+    let curation_py = CString::new(curation_py)?;
+    let py_result: PyResult<()> = Python::attach(|py| {
+        let policy_module = PyModule::from_code(py, &policy_py, c"", c"")?;
         let evaluate: Py<PyAny> = policy_module.getattr("evaluate")?.into();
 
-        let curation_module = PyModule::from_code(py, &curation_py, "", "")?;
+        let curation_module = PyModule::from_code(py, &curation_py, c"", c"")?;
         let curate: Py<PyAny> = curation_module.getattr("curate_material")?.into();
 
         for material in materials {
             // call curate
             let py_material = Py::new(py, material.clone())?;
             curate.call1(py, (&py_material,))?;
-            let curated_material: Material = py_material.extract(py)?;
+            let curated_material = py_material.borrow(py).clone();
 
             // call evaluate
             let py_curated_material = Py::new(py, curated_material.clone())?;
             let py_evaluate_result = Py::new(py, EvaluateResult::new())?;
             evaluate.call1(py, (&py_curated_material, &py_evaluate_result))?;
-            let evaluate_result: EvaluateResult = py_evaluate_result.extract(py)?;
+            let evaluate_result = py_evaluate_result.borrow(py).clone();
 
             if args.output_format == OutputFormat::Human {
                 print_evaluate_result_for_human(&curated_material, &evaluate_result);
